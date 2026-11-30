@@ -1005,6 +1005,10 @@ require("lazy").setup({
       },
       {
         "NeogitOrg/neogit",
+        config = function(_, opts)
+          require("neogit").setup(opts)
+          require("neogit-stat-width").setup()
+        end,
         dependencies = {
           "nvim-lua/plenary.nvim",
           "esmuellert/codediff.nvim",
