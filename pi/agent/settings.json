@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "primary",
   "defaultModel": "default",
   "packages": [
@@ -7,10 +7,11 @@
     "npm:@benvargas/pi-firecrawl",
     "npm:@mjakl/pi-kagi-search",
     "git:github.com/obra/superpowers",
-    "npm:pi-vimmode",
     "npm:pi-quote",
     "npm:pi-subagents",
-    "npm:pi-nvim-context"
+    "npm:pi-nvim-context",
+    "npm:pi-vim",
+    "./compat/pi-vim-enter.js"
   ],
   "theme": "solarized-dark",
   "defaultThinkingLevel": "low",

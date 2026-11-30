@@ -8,8 +8,8 @@ Selected public configuration for `~/.pi/agent`, linked by
 - `AGENTS.md`
 - `settings.json`
 - `keybindings.json`
-- `pi-vimmode.config.js`
 - `themes/` (whole directory)
+- `compat/` (whole directory; explicitly loaded compatibility extensions)
 - `extensions/primary-model.js` (portable `primary/default` virtual model)
 - `extensions/subagent/config.json`
 - `extensions/firecrawl.json` (uses `FIRECRAWL_API_KEY`, not a literal key)
@@ -68,5 +68,24 @@ curl -fsSL https://pi.dev/install.sh | sh
 
 Restore extensions using the package declarations in `settings.json`; do not
 copy installed `npm/`, `git/` or `install/` directories.
-Declarations are currently unpinned. The Vim customization requires a pi-vimmode
-release supporting `allowProtected`; old local patch artifacts were not migrated.
+Remote package declarations are currently unpinned. Vim-style prompt editing uses
+`npm:pi-vim` followed by `./compat/pi-vim-enter.js` in the package list. Preserve
+that order: the compatibility extension wraps the editor factory installed by
+pi-vim. No patched npm files or source checkout are required.
+
+The shim is tested against pi-vim 0.16.0. It patches two private methods on each
+editor instance: submission recognition (including dot-repeat safety) and Normal
+Enter handling. With the shared keybindings, Normal Enter moves to the next
+existing logical line's first nonblank (counts supported; EOF is a no-op), and
+Shift+Enter submits from idle Normal. Pending commands retain upstream handling;
+Insert-mode bindings are unchanged. Alt+e opens the external editor.
+
+After switching packages, restart Pi. If an upstream update removes expected
+methods/state, the shim leaves the editor unmodified and warns once. These are
+private hooks: passing shape checks cannot guarantee semantic compatibility, so
+rerun `node --test pi/tests/*.test.mjs` from the dotfiles root after upgrades.
+The integration tests use the managed Pi installation and installed npm package;
+no checkout, added test dependencies, or model calls are required.
+
+To disable the shim, remove only `./compat/pi-vim-enter.js` from the package list
+and restart Pi; leave `npm:pi-vim` configured.

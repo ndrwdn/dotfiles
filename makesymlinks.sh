@@ -26,7 +26,7 @@ ln -s ${dotfiles}/ghostty ${HOME}/.config/ghostty
 ln -s "${dotfiles}/zellij" "${HOME}/.config/zellij"
 
 # Pi mixes configuration with credentials and runtime data. Link only public config.
-pi_files="AGENTS.md settings.json keybindings.json pi-vimmode.config.js themes extensions/subagent/config.json extensions/firecrawl.json extensions/primary-model.js"
+pi_files="AGENTS.md settings.json keybindings.json themes compat extensions/subagent/config.json extensions/firecrawl.json extensions/primary-model.js"
 for file in $pi_files; do
     source="${dotfiles}/pi/agent/${file}"
     target="${HOME}/.pi/agent/${file}"
