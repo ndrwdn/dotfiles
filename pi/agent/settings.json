@@ -16,7 +16,8 @@
   "theme": "solarized-dark",
   "defaultThinkingLevel": "low",
   "extensions": [
-    "+builtin:mcp"
+    "+builtin:mcp",
+    "~/.pi/agent/compat/background-status.js"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@mjakl/pi-kagi-search\",\"scope\":\"user\"}": "2.0.0",
