@@ -1,7 +1,8 @@
 import { InteractiveMode } from '@earendil-works/pi-coding-agent';
 import { installBridge } from './background-status-bridge.mjs';
 
-// Experimental: only the inspected Pi version is supported. Remove when core gains #11702.
+// Experimental: stable Pi 1.x.x is allowed by policy; reporter shape is checked on attachment.
+// Remove when core gains #11702.
 export default function backgroundStatus(pi) {
   if (process.env.PI_BACKGROUND_STATUS === '0') return;
   const bridge = installBridge();
@@ -13,7 +14,8 @@ export default function backgroundStatus(pi) {
   if (!prototype[hookKey]) {
     const original = prototype.createExtensionUIContext;
     prototype.createExtensionUIContext = function (...args) {
-      if (this.version === '1.8.0') {
+      // The final lookahead requires the true end of input (unlike $ before a newline).
+      if (/^1\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?![\s\S])/.test(this.version)) {
         bridge.attach(this.programStatus, () => this.sessionManager.getSessionId());
       }
       return original.apply(this, args);
@@ -41,7 +43,7 @@ export default function backgroundStatus(pi) {
     timer.unref?.();
     unsubscribe = pi.events.on('subagent:jobs-changed', bridge.refresh);
     if (bridge.describe(ctx.sessionManager.getSessionId()).reporters === 0) {
-      ctx.ui.notify('Background status shim could not attach. Requires Pi 1.8.0; try a full restart.', 'warning');
+      ctx.ui.notify('Background status shim could not attach. Requires stable Pi 1.x.x and a compatible reporter; try a full restart.', 'warning');
     }
   });
   pi.on('session_shutdown', stop);

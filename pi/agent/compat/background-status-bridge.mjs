@@ -1,4 +1,4 @@
-// Experimental Pi 1.8.0 status shim. No terminal writes: the host reporter remains authoritative.
+// Experimental stable Pi 1.x.x status shim. No terminal writes: the host reporter remains authoritative.
 const STATE_KEY = Symbol.for('andrew.pi.background-status.v1');
 const REGISTRY_KEY = Symbol.for('@agegr/pi-web/session-liveness/v1');
 

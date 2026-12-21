@@ -11,7 +11,7 @@ Restart Pi, then run `/background-status`. Expect `reporters: 1` and a `pi-subag
 
 ## Scope and limitations
 
-Only attaches to Pi 1.8.0's inspected private reporter shape. No installed packages are modified. This does not add the proposed public `beginBackgroundWork()` API: it directly connects the reporter to pi-subagents' existing host-liveness callback. It does not alter `ctx.isIdle()`, agent lifecycle, cancellation or result delivery.
+Attaches on all stable Pi 1.x.x versions, retaining runtime checks on the private reporter shape. Stable 1.x releases are assumed compatible by policy, not individually verified; update the shim if a future 1.x release breaks compatibility. Prereleases, build metadata, malformed versions, and other major versions remain excluded. The installed release matrix covers Pi 1.9.1 and 1.10.0. No installed packages are modified. This does not add the proposed public `beginBackgroundWork()` API: it directly connects the reporter to pi-subagents' existing host-liveness callback. It does not alter `ctx.isIdle()`, agent lifecycle, cancellation or result delivery.
 
 Dialogs and final parent errors retain precedence. The callback is consulted synchronously before a root idle/done report, preventing the known premature-done sequence. A 250ms timer and job-change events refresh status while the parent is idle.
 
@@ -21,6 +21,15 @@ This is a liveness-based prototype, not a proved exact ownership contract. Expli
 
 ## Verification
 
+Default (Pi 1.9.1):
+
 `node --test /Users/andrew/.pi/agent/compat/background-status*.test.mjs`
 
-Tests cover the actual installed reporter, prevention of intermediate done, result-to-parent handoff, dialogs/errors, session isolation, disable/re-enable, registry composition/release, the installed pi-subagents registration adapter, and class identity through Pi's bundled extension loader. They do not launch real model-backed children.
+Installed release matrix (separate processes isolate host classes and global hooks):
+
+```bash
+PI_TEST_VERSION=1.10.0 node --test /Users/andrew/.pi/agent/compat/background-status*.test.mjs
+PI_TEST_VERSION=1.9.1 node --test /Users/andrew/.pi/agent/compat/background-status*.test.mjs
+```
+
+Tests cover the actual installed reporter, prevention of intermediate done, result-to-parent handoff, dialogs/errors, session isolation, disable/re-enable, registry composition/release, the installed pi-subagents registration adapter, class identity through Pi's bundled extension loader (via its stable entry point, not a hashed chunk), accepted/rejected host versions, and incompatible reporter-shape rejection. They do not launch real model-backed children.

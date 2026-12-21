@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installBridge } from './background-status-bridge.mjs';
-import { ProgramStatusReporter } from '/Users/andrew/.pi/agent/install/releases/1.8.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/program-status-reporter.js';
+const version = process.env.PI_TEST_VERSION || '1.9.1';
+const { ProgramStatusReporter } = await import(`/Users/andrew/.pi/agent/install/releases/${version}/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/program-status-reporter.js`);
 import { registerPiWebSessionLiveness } from '/Users/andrew/.pi/agent/npm/node_modules/pi-subagents/src/integrations/pi-web-session-liveness.js';
 
 function setup() {
@@ -65,6 +66,13 @@ test('composes existing registry and old release cannot remove new registration'
   assert.equal(bridge.describe('parent').providers.length, 1);
   assert.equal(released, 1);
   assert.equal(installBridge(root), bridge);
+});
+
+test('incompatible private reporter shape fails closed', () => {
+  const bridge = installBridge({});
+  assert.throws(() => bridge.attach({ report() {}, currentStatus() {} }, () => 'parent'),
+    /Unsupported Pi ProgramStatusReporter shape/);
+  assert.equal(bridge.describe('parent').reporters, 0);
 });
 
 test('actual installed pi-subagents integration registers with the bridge', () => {
